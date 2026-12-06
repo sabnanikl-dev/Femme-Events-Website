@@ -3,6 +3,8 @@ import { useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import SafeText from "./SafeText";
+import BooksClosedNotice from "./BooksClosedNotice";
+import { bookingsOpen } from "../lib/bookings";
 import { SERVICE_OPTIONS, NOT_SURE_LABEL, labelForSlug } from "../data/serviceOptions";
 import {
   createInquirySubmitter,
@@ -20,7 +22,16 @@ const FORM_ACTION = import.meta.env.VITE_FORMSPREE_ENDPOINT || "";
 
 type SubmitState = "idle" | "loading" | "success" | "error";
 
+/**
+ * While books are closed (issue #164) the form is swapped for the notice. The
+ * form itself is kept intact below; set `BOOKINGS_OPEN` in `lib/bookings.ts`
+ * to bring it back.
+ */
 export default function Inquiry() {
+  return bookingsOpen ? <InquiryForm /> : <BooksClosedNotice />;
+}
+
+function InquiryForm() {
   const location = useLocation();
   const [hasVenue, setHasVenue] = useState(false);
   const [state, setState] = useState<SubmitState>("idle");

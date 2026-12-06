@@ -2,15 +2,25 @@ import { motion } from "motion/react";
 import CarouselDots from "./CarouselDots";
 import { useCarouselIndex } from "../lib/useCarouselIndex";
 import { trackEvent } from "../lib/analytics";
+import { bookingsOpen } from "../lib/bookings";
 import SafeText from "./SafeText";
 
 const steps = [
-  {
-    number: "01",
-    label: "Inquire",
-    description:
-      "Fill out the inquiry form and we'll get back to you within 48 hours to schedule a free consultation call.",
-  },
+  // While books are closed (#164), step one describes how planning starts
+  // rather than inviting visitors to fill out the inquiry form.
+  bookingsOpen
+    ? {
+        number: "01",
+        label: "Inquire",
+        description:
+          "Fill out the inquiry form and we'll get back to you within 48 hours to schedule a free consultation call.",
+      }
+    : {
+        number: "01",
+        label: "Connect",
+        description:
+          "Every partnership starts with a consultation call, so we can get to know you, your people, and the kind of support you need.",
+      },
   {
     number: "02",
     label: "Get Organized",
@@ -123,22 +133,28 @@ export default function Process() {
         transition={{ duration: 0.6, delay: 0.4, ease: "easeOut" }}
         className="mt-16 md:mt-20 flex flex-col md:flex-row md:items-center gap-4 md:gap-6"
       >
-        <a
-          href="#inquiry-form"
-          onClick={() => trackEvent("cta_inquiry_click", { location: "process" })}
-          className="inline-flex items-center justify-center bg-femme-plum text-white px-10 py-4 rounded-full font-bold text-sm uppercase tracking-widest leading-none shadow-md hover:bg-femme-dark transition-colors duration-200 font-system"
-        >
-          Start Your Journey
-        </a>
+        {/* Booking invitations are hidden while books are closed (#164); the
+            planning-flow link stays for couples who have already booked. */}
+        {bookingsOpen && (
+          <a
+            href="#inquiry-form"
+            onClick={() => trackEvent("cta_inquiry_click", { location: "process" })}
+            className="inline-flex items-center justify-center bg-femme-plum text-white px-10 py-4 rounded-full font-bold text-sm uppercase tracking-widest leading-none shadow-md hover:bg-femme-dark transition-colors duration-200 font-system"
+          >
+            Start Your Journey
+          </a>
+        )}
         <a
           href="/what-happens-next"
           className="text-femme-plum text-sm font-system uppercase tracking-widest font-bold hover:text-femme-dark transition-colors duration-200"
         >
           Already booked? See the full planning flow
         </a>
-        <span className="text-femme-dark/40 text-sm font-system uppercase tracking-widest">
-          Free consultation · No commitment
-        </span>
+        {bookingsOpen && (
+          <span className="text-femme-dark/40 text-sm font-system uppercase tracking-widest">
+            Free consultation · No commitment
+          </span>
+        )}
       </motion.div>
     </section>
   );

@@ -11,6 +11,8 @@ import {
   sanityImageUrl,
 } from "../lib/imageUrl";
 import SafeText, { SafeTextContent } from "../components/SafeText";
+import { BooksClosedCallout } from "../components/BooksClosedNotice";
+import { bookingsOpen } from "../lib/bookings";
 
 const HERO_WIDTHS = [600, 900, 1200, 1600, 2000];
 
@@ -197,18 +199,24 @@ export default function BlogPost() {
           transition={{ duration: 0.6, delay: 0.3, ease: "easeOut" }}
           className="mt-16 bg-femme-pale rounded-2xl p-10 flex flex-col gap-4"
         >
-          <p className="text-femme-dark text-2xl italic">
-            Ready to start planning?
-          </p>
-          <p className="text-femme-dark/60 text-base font-system">
-            We'd love to hear about your wedding. Fill out an inquiry and we'll be in touch within 48 hours.
-          </p>
-          <Link
-            to="/#inquiry-form"
-            className="inline-block bg-femme-plum text-white px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-widest font-system hover:bg-femme-dark transition-colors duration-200 w-fit mt-2"
-          >
-            Get in Touch
-          </Link>
+          {bookingsOpen ? (
+            <>
+              <p className="text-femme-dark text-2xl italic">
+                Ready to start planning?
+              </p>
+              <p className="text-femme-dark/60 text-base font-system">
+                We'd love to hear about your wedding. Fill out an inquiry and we'll be in touch within 48 hours.
+              </p>
+              <Link
+                to="/#inquiry-form"
+                className="inline-block bg-femme-plum text-white px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-widest font-system hover:bg-femme-dark transition-colors duration-200 w-fit mt-2"
+              >
+                Get in Touch
+              </Link>
+            </>
+          ) : (
+            <BooksClosedCallout />
+          )}
         </motion.div>
       </div>
     </div>

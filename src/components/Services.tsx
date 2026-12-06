@@ -7,6 +7,7 @@ import { trackEvent } from "../lib/analytics";
 import SafeText from "./SafeText";
 import { inquiryHrefForLabel } from "../data/serviceOptions";
 import { slugForLabel } from "../lib/measurement/index.ts";
+import { bookingsOpen } from "../lib/bookings";
 
 const services = [
   {
@@ -180,7 +181,17 @@ function ServiceCard({
         {/* Book Now button — carries the selected package to the inquiry form.
             The real href keeps no-JS fallback and modified-click (open in new
             tab/window) working; a plain left-click does a client-side navigation
-            instead so visitors don't pay for a full reload. */}
+            instead so visitors don't pay for a full reload.
+            While books are closed (#164) it becomes a plain, non-interactive
+            status line instead of a booking invitation. */}
+        {!bookingsOpen ? (
+          <p
+            data-testid="service-books-closed"
+            className="block w-full py-3.5 text-center text-sm font-bold uppercase tracking-widest text-white/80 font-system border-2 border-white/30 rounded-sm"
+          >
+            Books closed for now
+          </p>
+        ) : (
         <motion.a
           href={inquiryHref}
           onClick={(e) => {
@@ -210,6 +221,7 @@ function ServiceCard({
         >
           Book Now
         </motion.a>
+        )}
       </div>
     </motion.div>
   );
