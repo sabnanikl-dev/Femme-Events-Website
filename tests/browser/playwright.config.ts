@@ -35,6 +35,10 @@ const AMBIENT_URL = `http://127.0.0.1:${AMBIENT_PORT}`;
 // A third server, serving a real compiled build of that same configuration.
 const ARTIFACT_PORT = 4319;
 const ARTIFACT_URL = `http://127.0.0.1:${ARTIFACT_PORT}`;
+// Specs that only make sense against the production configuration. The
+// books-closed spec (#164) belongs here too: the local measurement fixture keeps
+// bookings open so the inquiry specs can drive the real form.
+const PRODUCTION_ONLY_SPECS = /(production-(gate|artifact)|books-closed)\.spec\.ts/;
 
 export default defineConfig({
   testDir: ".",
@@ -52,17 +56,17 @@ export default defineConfig({
   projects: [
     {
       name: "desktop-1440",
-      testIgnore: /production-(gate|artifact)\.spec\.ts/,
+      testIgnore: PRODUCTION_ONLY_SPECS,
       use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
     },
     {
       name: "mobile-390",
-      testIgnore: /production-(gate|artifact)\.spec\.ts/,
+      testIgnore: PRODUCTION_ONLY_SPECS,
       use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 }, isMobile: false },
     },
     {
       name: "narrow-320",
-      testIgnore: /production-(gate|artifact)\.spec\.ts/,
+      testIgnore: PRODUCTION_ONLY_SPECS,
       use: { ...devices["Desktop Chrome"], viewport: { width: 320, height: 720 }, isMobile: false },
     },
     {
@@ -82,6 +86,26 @@ export default defineConfig({
       use: {
         ...devices["Desktop Chrome"],
         viewport: { width: 1440, height: 900 },
+        baseURL: ARTIFACT_URL,
+      },
+    },
+    {
+      // Issue #164: books closed, checked on the compiled production build.
+      name: "books-closed-desktop",
+      testMatch: /books-closed\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 1440, height: 900 },
+        baseURL: ARTIFACT_URL,
+      },
+    },
+    {
+      name: "books-closed-mobile",
+      testMatch: /books-closed\.spec\.ts/,
+      use: {
+        ...devices["Desktop Chrome"],
+        viewport: { width: 390, height: 844 },
+        isMobile: false,
         baseURL: ARTIFACT_URL,
       },
     },
