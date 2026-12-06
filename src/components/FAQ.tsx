@@ -22,7 +22,9 @@ const faqs = [
   },
   {
     question: "Do you do destination weddings?",
-    answer: "try me",
+    answer: bookingsOpen
+      ? "try me"
+      : "We love a destination wedding, but we're not taking on new bookings right now.",
   },
   {
     question: "What's the difference between your packages?",

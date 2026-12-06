@@ -52,6 +52,7 @@ const BOOKING_INVITATIONS = [
   /inquiry form/i,
   /free consultation/i,
   /ready to chat dates/i,
+  /try me/i,
 ];
 
 const WAITLIST_OR_DATE = [
@@ -235,6 +236,28 @@ for (const { path: route, ready } of ROUTES) {
     expect(errors).toEqual([]);
   });
 }
+
+test("the destination-wedding FAQ answer does not invite a new booking", async ({ page }) => {
+  const errors = collectConsoleErrors(page);
+  await page.goto("/");
+  await expect(page.getByTestId("books-closed-banner")).toBeVisible();
+
+  const question = page.getByRole("button", { name: "Do you do destination weddings?" });
+  await question.scrollIntoViewIfNeeded();
+  await question.click();
+  await expect(question).toHaveAttribute("aria-expanded", "true");
+
+  const answer = page.getByText(
+    "We love a destination wedding, but we're not taking on new bookings right now.",
+    { exact: true },
+  );
+  await expect(answer).toBeVisible();
+  const text = (await answer.innerText()).trim();
+  expect(text).not.toMatch(/try me/i);
+  expect(text, "no em dash in the new copy").not.toContain("—");
+  await expect(page.getByText(/try me/i)).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
 
 test("the notice keeps email and phone available for existing clients", async ({ page }) => {
   await page.goto("/#inquiry-form");
