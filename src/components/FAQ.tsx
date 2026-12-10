@@ -2,22 +2,29 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Plus, Minus } from "lucide-react";
 import { trackEvent } from "../lib/analytics";
+import { CONTACT_EMAIL, bookingsOpen } from "../lib/bookings";
 import SafeText from "./SafeText";
 
 const faqs = [
   {
     question: "Where do you serve?",
-    answer:
-      "We're based in Atlanta, GA and primarily serve Atlanta and the surrounding metro area — Roswell, Decatur, Marietta, and beyond. For events 30+ miles outside Atlanta, a destination premium applies. Reach out and we'll let you know if we can make it work.",
+    // While books are closed (#164), answers drop their invitations to reach
+    // out or fill out an inquiry; the open-books wording is kept as-is.
+    answer: bookingsOpen
+      ? "We're based in Atlanta, GA and primarily serve Atlanta and the surrounding metro area — Roswell, Decatur, Marietta, and beyond. For events 30+ miles outside Atlanta, a destination premium applies. Reach out and we'll let you know if we can make it work."
+      : "We're based in Atlanta, GA and primarily serve Atlanta and the surrounding metro area, including Roswell, Decatur, Marietta, and beyond. For events 30+ miles outside Atlanta, a destination premium applies.",
   },
   {
     question: "How far in advance should I book?",
-    answer:
-      "The sooner the better — especially for full coordination packages. Most couples book 9–12 months out, but we've made 3-month timelines work too. Day-of coordination can sometimes be arranged with less lead time. Fill out an inquiry and we'll tell you what's possible for your date.",
+    answer: bookingsOpen
+      ? "The sooner the better — especially for full coordination packages. Most couples book 9–12 months out, but we've made 3-month timelines work too. Day-of coordination can sometimes be arranged with less lead time. Fill out an inquiry and we'll tell you what's possible for your date."
+      : "The sooner the better, especially for full coordination packages. Most couples book 9–12 months out, but we've made 3-month timelines work too. Day-of coordination can sometimes be arranged with less lead time.",
   },
   {
     question: "Do you do destination weddings?",
-    answer: "try me",
+    answer: bookingsOpen
+      ? "try me"
+      : "We love a destination wedding, but we're not taking on new bookings right now.",
   },
   {
     question: "What's the difference between your packages?",
@@ -26,13 +33,15 @@ const faqs = [
   },
   {
     question: "Can I customize my package?",
-    answer:
-      "Absolutely. Every wedding is different, and we're not big on one-size-fits-all. Our à la carte add-ons (rehearsal dinner coordination, welcome party coordination, and more) let you tailor any package to exactly what you need. Tell us your situation and we'll build something that fits.",
+    answer: bookingsOpen
+      ? "Absolutely. Every wedding is different, and we're not big on one-size-fits-all. Our à la carte add-ons (rehearsal dinner coordination, welcome party coordination, and more) let you tailor any package to exactly what you need. Tell us your situation and we'll build something that fits."
+      : "Absolutely. Every wedding is different, and we're not big on one-size-fits-all. Our à la carte add-ons (rehearsal dinner coordination, welcome party coordination, and more) let you tailor any package to exactly what you need.",
   },
   {
     question: "How does pricing work?",
-    answer:
-      "Pricing is customized based on your package, guest count, date, and any add-ons — so we don't publish a flat rate. The best way to get a number is to fill out our inquiry form. We'll get back to you within 48 hours with details and we can go from there.",
+    answer: bookingsOpen
+      ? "Pricing is customized based on your package, guest count, date, and any add-ons — so we don't publish a flat rate. The best way to get a number is to fill out our inquiry form. We'll get back to you within 48 hours with details and we can go from there."
+      : "Pricing is customized based on your package, guest count, date, and any add-ons, so we don't publish a flat rate.",
   },
 ];
 
@@ -95,16 +104,33 @@ export default function FAQ() {
             <SafeText text="Questions We Actually Get Asked" />
           </h2>
           <div className="h-1 w-32 bg-femme-orange mb-6" />
-          <p className="text-femme-dark/60 text-lg font-system leading-relaxed">
-            Still not sure? Fill out an inquiry — no pressure, just conversation.
-          </p>
-          <a
-            href="#inquiry-form"
-            onClick={() => trackEvent("cta_inquiry_click", { location: "faq" })}
-            className="inline-block mt-8 bg-femme-plum text-white px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-widest shadow-md hover:bg-femme-dark transition-colors duration-200 font-system"
-          >
-            Ask Us Directly
-          </a>
+          {bookingsOpen ? (
+            <>
+              <p className="text-femme-dark/60 text-lg font-system leading-relaxed">
+                Still not sure? Fill out an inquiry — no pressure, just conversation.
+              </p>
+              <a
+                href="#inquiry-form"
+                onClick={() => trackEvent("cta_inquiry_click", { location: "faq" })}
+                className="inline-block mt-8 bg-femme-plum text-white px-8 py-3.5 rounded-full font-bold text-sm uppercase tracking-widest shadow-md hover:bg-femme-dark transition-colors duration-200 font-system"
+              >
+                Ask Us Directly
+              </a>
+            </>
+          ) : (
+            // Books closed (#164): no inquiry invitation, but existing clients
+            // can still reach us directly.
+            <p className="text-femme-dark/60 text-lg font-system leading-relaxed">
+              Already planning with us? You can always reach us at{" "}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="text-femme-plum underline underline-offset-4 transition-colors duration-200 hover:text-femme-dark"
+              >
+                {CONTACT_EMAIL}
+              </a>
+              .
+            </p>
+          )}
         </motion.div>
 
         {/* Right: accordion */}

@@ -21,7 +21,9 @@ test("a compiled production bundle with an ambient measurement id stays inert", 
   blockedRequests,
 }) => {
   await page.goto(`/?${GBP_QUERY}&service=the-full-femme`);
-  await expect(page.locator("#firstName")).toBeVisible();
+  // Books are closed in the production build (#164); the top-of-page notice
+  // marks the app as rendered.
+  await expect(page.getByTestId("books-closed-banner")).toBeVisible();
 
   // No consent surface at all: the build is not eligible to measure.
   await expect(page.getByTestId("consent-panel")).toHaveCount(0);
@@ -52,13 +54,22 @@ test("a compiled production bundle with an ambient measurement id stays inert", 
   expect(blockedRequests.filter((url) => /googletagmanager|google-analytics/.test(url))).toHaveLength(0);
 });
 
-test("the site still works normally in the compiled build", async ({ page }) => {
+// Books are closed in the compiled production build (#164). The inquiry form is
+// preserved in source behind `BOOKINGS_OPEN` and still exercised end to end by
+// the fixture-mode specs; here, a saved package link must land on the notice.
+test("a saved package link lands on the books-closed notice in the compiled build", async ({
+  page,
+  googleRequests,
+}) => {
   await page.goto("/?service=in-your-corner#inquiry-form");
-  await expect(page.locator("#interestedService")).toHaveValue("In Your Corner");
-  // Every inquiry field the site had before this issue is still present.
-  for (const id of ["firstName", "lastName", "email", "phone", "eventDate", "guestCount", "message"]) {
-    await expect(page.locator(`#${id}`)).toHaveCount(1);
+  await expect(page.getByTestId("books-closed-notice")).toBeVisible();
+  await expect(page.locator("#inquiry-form")).toBeInViewport();
+  for (const id of ["firstName", "lastName", "email", "phone", "interestedService", "message"]) {
+    await expect(page.locator(`#${id}`)).toHaveCount(0);
   }
-  await page.fill("#firstName", "Production");
-  await expect(page.locator("#firstName")).toHaveValue("Production");
+
+  const state = await tagState(page);
+  expect(state.loadRequests).toHaveLength(0);
+  expect(state.collected).toHaveLength(0);
+  expect(googleRequests).toHaveLength(0);
 });

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { NavLink, useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { trackEvent } from "../lib/analytics";
+import { bookingsOpen } from "../lib/bookings";
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -134,12 +135,18 @@ export default function Navbar() {
           >
             Journal
           </NavLink>
+          {/* While books are closed (#164) this lands on the closed notice,
+              which also carries contact details for existing clients. */}
           <a
             href={anchor("#inquiry-form")}
-            onClick={() => trackEvent("nav_inquiry_click", { location: "nav_desktop" })}
+            onClick={
+              bookingsOpen
+                ? () => trackEvent("nav_inquiry_click", { location: "nav_desktop" })
+                : undefined
+            }
             className={linkClass}
           >
-            Inquiry
+            {bookingsOpen ? "Inquiry" : "Contact"}
           </a>
         </div>
 
@@ -195,11 +202,11 @@ export default function Navbar() {
                 href={anchor("#inquiry-form")}
                 onClick={() => {
                   closeMenu();
-                  trackEvent("nav_inquiry_click", { location: "nav_mobile" });
+                  if (bookingsOpen) trackEvent("nav_inquiry_click", { location: "nav_mobile" });
                 }}
                 className={mobileLinkClass}
               >
-                Inquiry
+                {bookingsOpen ? "Inquiry" : "Contact"}
               </a>
             </motion.div>
           </>

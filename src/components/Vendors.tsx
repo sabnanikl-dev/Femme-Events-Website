@@ -8,6 +8,7 @@ import {
 } from "../lib/vendors";
 import VendorOverlayCard from "./ui/VendorOverlayCard";
 import { trackEvent } from "../lib/analytics";
+import { CONTACT_EMAIL, bookingsOpen } from "../lib/bookings";
 import SafeText from "./SafeText";
 
 interface SelectedVendor {
@@ -150,15 +151,21 @@ export default function Vendors() {
         <p className="text-femme-dark/50 text-sm font-system mb-5">
           Want recommendations for something not listed here?
         </p>
+        {/* While books are closed (#164) this points at email rather than the
+            inquiry form, so it reads as general contact, not a booking request. */}
         <a
-          href="#inquiry-form"
-          onClick={() => trackEvent("cta_inquiry_click", { location: "vendors" })}
+          href={bookingsOpen ? "#inquiry-form" : `mailto:${CONTACT_EMAIL}`}
+          onClick={
+            bookingsOpen
+              ? () => trackEvent("cta_inquiry_click", { location: "vendors" })
+              : undefined
+          }
           className="inline-block px-8 py-3.5 text-sm font-bold uppercase tracking-widest font-system
             bg-femme-plum text-white border-2 border-femme-plum
             hover:bg-femme-mauve hover:border-femme-mauve
             transition-colors duration-200 rounded-sm"
         >
-          Ask Us
+          {bookingsOpen ? "Ask Us" : "Email Us"}
         </a>
       </motion.div>
 

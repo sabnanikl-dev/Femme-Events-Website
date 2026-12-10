@@ -1,6 +1,8 @@
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import SafeText from "../components/SafeText";
+import { BooksClosedCallout } from "../components/BooksClosedNotice";
+import { bookingsOpen } from "../lib/bookings";
 
 const storyParagraphs = [
   `Femme Events started with a simple frustration: weddings can feel way too obsessed with rules.`,
@@ -77,20 +79,26 @@ export default function AboutPage() {
           transition={{ duration: 0.6, delay: 0.2, ease: "easeOut" }}
           className="mx-auto mt-14 flex max-w-3xl flex-col gap-4 rounded-3xl bg-femme-pale/70 p-8 md:flex-row md:items-center md:justify-between"
         >
-          <div>
-            <h2 className="text-3xl text-femme-dark font-balgin">
-              <SafeText text="Ready when you are" />
-            </h2>
-            <p className="mt-2 text-femme-dark/60 font-system">
-              Tell us about your wedding and we'll take it from there.
-            </p>
-          </div>
-          <Link
-            to="/#inquiry-form"
-            className="inline-flex items-center justify-center rounded-full bg-femme-plum px-8 py-4 text-center text-sm font-bold uppercase tracking-widest leading-none text-white shadow-md transition-colors duration-200 hover:bg-femme-dark font-system"
-          >
-            Start Your Inquiry
-          </Link>
+          {bookingsOpen ? (
+            <>
+              <div>
+                <h2 className="text-3xl text-femme-dark font-balgin">
+                  <SafeText text="Ready when you are" />
+                </h2>
+                <p className="mt-2 text-femme-dark/60 font-system">
+                  Tell us about your wedding and we'll take it from there.
+                </p>
+              </div>
+              <Link
+                to="/#inquiry-form"
+                className="inline-flex items-center justify-center rounded-full bg-femme-plum px-8 py-4 text-center text-sm font-bold uppercase tracking-widest leading-none text-white shadow-md transition-colors duration-200 hover:bg-femme-dark font-system"
+              >
+                Start Your Inquiry
+              </Link>
+            </>
+          ) : (
+            <BooksClosedCallout />
+          )}
         </motion.div>
       </section>
     </main>

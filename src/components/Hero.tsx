@@ -1,6 +1,7 @@
 import { motion } from "motion/react";
 import { trackEvent } from "../lib/analytics";
 import SafeText from "./SafeText";
+import { BOOKS_CLOSED_HEADLINE, bookingsOpen } from "../lib/bookings";
 
 export default function Hero() {
   return (
@@ -43,16 +44,27 @@ export default function Hero() {
           transition={{ duration: 1, delay: 0.7, ease: "easeOut" }}
           className="mt-14"
         >
-          <motion.a
-            href="#inquiry-form"
-            onClick={() => trackEvent("cta_inquiry_click", { location: "hero" })}
-            whileHover={{ scale: 1.05, backgroundColor: "var(--color-femme-deep)", boxShadow: "0 8px 28px rgba(131,22,84,0.5)" }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="inline-block bg-femme-plum text-white px-10 py-4 rounded-full font-bold text-sm uppercase tracking-widest shadow-lg font-system"
-          >
-            Let's Chat
-          </motion.a>
+          {bookingsOpen ? (
+            <motion.a
+              href="#inquiry-form"
+              onClick={() => trackEvent("cta_inquiry_click", { location: "hero" })}
+              whileHover={{ scale: 1.05, backgroundColor: "var(--color-femme-deep)", boxShadow: "0 8px 28px rgba(131,22,84,0.5)" }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.2, ease: "easeOut" }}
+              className="inline-block bg-femme-plum text-white px-10 py-4 rounded-full font-bold text-sm uppercase tracking-widest shadow-lg font-system"
+            >
+              Let's Chat
+            </motion.a>
+          ) : (
+            // Issue #164: seen on desktop and mobile without opening a menu or
+            // scrolling to the inquiry section. Informational, not a link.
+            <p
+              data-testid="books-closed-banner"
+              className="inline-block rounded-2xl border border-white/40 bg-femme-cream/90 px-6 py-3.5 text-2xl font-bold italic leading-snug text-femme-plum shadow-lg backdrop-blur-sm font-display md:rounded-full md:px-10 md:py-4 md:text-3xl"
+            >
+              {BOOKS_CLOSED_HEADLINE}
+            </p>
+          )}
         </motion.div>
       </div>
 

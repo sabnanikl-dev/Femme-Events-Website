@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { getInitialPosts, getPosts, formatPostDate, type Post } from "../lib/posts";
 import SafeText from "../components/SafeText";
+import { bookingsOpen } from "../lib/bookings";
 import {
   buildSrcSet,
   imageObjectPosition,
@@ -208,12 +209,15 @@ export default function BlogIndex() {
               We're putting together honest planning advice and real wedding
               stories. Check back soon — there's plenty coming.
             </p>
-            <Link
-              to="/#inquiry-form"
-              className="inline-flex items-center gap-2 text-femme-plum font-bold text-sm uppercase tracking-widest font-system hover:gap-4 transition-all duration-200 mt-2"
-            >
-              Start Planning With Us <ArrowRight size={15} strokeWidth={2.5} />
-            </Link>
+            {/* Hidden while books are closed (#164). */}
+            {bookingsOpen && (
+              <Link
+                to="/#inquiry-form"
+                className="inline-flex items-center gap-2 text-femme-plum font-bold text-sm uppercase tracking-widest font-system hover:gap-4 transition-all duration-200 mt-2"
+              >
+                Start Planning With Us <ArrowRight size={15} strokeWidth={2.5} />
+              </Link>
+            )}
           </motion.div>
         </section>
       ) : (
